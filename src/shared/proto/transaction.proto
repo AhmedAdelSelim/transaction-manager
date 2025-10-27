@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package transaction;
+
+service TransactionService {
+  rpc ProcessTransaction(ProcessTransactionRequest) returns (ProcessTransactionResponse);
+  rpc GetTransactions(GetTransactionsRequest) returns (GetTransactionsResponse);
+}
+
+message ProcessTransactionRequest {
+  string processor = 1;
+  string transaction_data = 2; // JSON string
+}
+
+message ProcessTransactionResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string message = 3;
+}
+
+message GetTransactionsRequest {
+  optional string card_id = 1;
+  optional string processor = 2;
+  optional string status = 3;
+  optional int32 limit = 4;
+  optional int32 offset = 5;
+}
+
+message TransactionData {
+  string id = 1;
+  string type = 2;
+  string status = 3;
+  string processor = 4;
+  double amount = 5;
+  string currency = 6;
+  string card_id = 7;
+  optional string merchant_id = 8;
+  string created_at = 9;
+  string updated_at = 10;
+  string raw_data = 11; // JSON string
+}
+
+message GetTransactionsResponse {
+  repeated TransactionData transactions = 1;
+  int32 total = 2;
+}

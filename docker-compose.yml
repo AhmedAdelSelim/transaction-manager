@@ -1,0 +1,48 @@
+
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: pemo_transactions
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  transaction-service:
+    build: .
+    command: npm run start:transaction-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      DB_NAME: pemo_transactions
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "50051:50051"
+    depends_on:
+      - postgres
+      - redis
+
+  gateway-service:
+    build: .
+    command: npm run start:gateway-service
+    environment:
+      TRANSACTION_SERVICE_URL: transaction-service:50051
+    ports:
+      - "3000:3000"
+    depends_on:
+      - transaction-service
+
+volumes:
+  postgres_data:
